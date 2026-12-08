@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.tmp
+.patcoin/
+wallet.json
+accounts/
+blocks.dat
+patcoin/webui/img/*.jpg
+patcoin/webui/img/*.png
+patcoin/webui/img/*.webp

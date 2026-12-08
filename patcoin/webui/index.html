@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>patcoin wallet</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+
+<!-- Landing: shown while logged out -->
+<div id="login-view" class="landing" hidden>
+  <header class="l-nav">
+    <div class="brand"><span class="logo" aria-hidden="true">◆</span> patcoin <span class="badge net-badge"></span></div>
+    <nav class="l-nav-actions">
+      <a href="#auth" class="l-link wallet-only" data-mode="login">Log in</a>
+      <a href="#auth" class="l-btn wallet-only" data-mode="signup">Sign up</a>
+      <a href="#/explorer" class="l-link site-only">Explorer</a>
+      <a href="#start" class="l-btn site-only" data-scroll="start">Get the wallet</a>
+    </nav>
+  </header>
+
+  <section class="poster poster-hero">
+    <img src="/img/einstein.jpg" alt="" class="poster-img pos-einstein">
+    <div class="poster-shade"></div>
+    <div class="poster-copy">
+      <h1 class="headline">Post Quantum.<br>Post SI.<br><span class="hl">Post Pat.</span></h1>
+      <p class="subline">Relatively secure. Absolutely Pat.</p>
+      <div class="cta wallet-only">
+        <a href="#auth" class="l-btn big" data-mode="signup">Get a wallet</a>
+        <a href="#auth" class="l-link big" data-mode="login">I have one →</a>
+      </div>
+      <div class="cta site-only">
+        <a href="#start" class="l-btn big" data-scroll="start">Get the wallet</a>
+        <a href="#/explorer" class="l-link big">Explore the chain →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="poster poster-flip">
+    <img src="/img/drop.jpg" alt="" class="poster-img pos-drop">
+    <div class="poster-shade"></div>
+    <div class="poster-copy">
+      <h2 class="headline">A Single<br>Drop of <span class="hl">Pat.</span></h2>
+      <p class="subline">Fixed supply, independently verified by anyone with a laptop.</p>
+    </div>
+  </section>
+
+  <section class="poster">
+    <img src="/img/anchor.jpg" alt="" class="poster-img pos-anchor">
+    <div class="poster-shade"></div>
+    <div class="poster-copy">
+      <h2 class="headline">Made with real<br>bits of <span class="hl">Pat.</span></h2>
+      <p class="subline">60% of the time, it verifies every time.</p>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="What patcoin is">
+    <div><strong>Hash-only signatures</strong><span>SLH-DSA (FIPS 205). No elliptic curves for a quantum computer to break.</span></div>
+    <div><strong>21 million, hard cap</strong><span>Proof of work and halvings. No premine, no airdrops.</span></div>
+    <div><strong>Your keys, your password</strong><span>Each wallet is encrypted with its owner's password and unlocked only in memory.</span></div>
+  </section>
+
+  <section id="start" class="start site-only">
+    <div class="start-inner">
+      <h2 class="start-title">Get started</h2>
+      <p class="start-lede">Your wallet runs on your own computer. Your keys never touch this website, and nobody,
+        not even Pat, can recover them for you.</p>
+      <ol class="steps">
+        <li><strong>Install Python 3.10 or newer.</strong> It comes with macOS and Linux; on Windows get it from python.org.</li>
+        <li><strong>Download patcoin.</strong>
+          <pre class="cmd"><code id="cmd-clone">git clone …</code></pre></li>
+        <li><strong>Create your wallet</strong> and write down the backup it shows you.
+          <pre class="cmd"><code>python3 -m patcoin wallet create
+python3 -m patcoin wallet backup</code></pre></li>
+        <li><strong>Run a node</strong> connected to the network. Add <code>--mine-to</code> and your address to mine.
+          <pre class="cmd"><code id="cmd-node">python3 -m patcoin node --peer …</code></pre></li>
+        <li><strong>Open your wallet</strong> in your browser, on your own computer.
+          <pre class="cmd"><code>python3 -m patcoin wallet ui</code></pre></li>
+      </ol>
+      <p class="start-warn">Experimental software. It has not had an independent security audit. Only put in what you can afford to lose.</p>
+    </div>
+  </section>
+
+  <section id="auth" class="auth wallet-only">
+    <div class="card auth-card">
+      <div class="seg" role="tablist" aria-label="Account">
+        <button type="button" role="tab" id="mode-signup" aria-selected="true">Sign up</button>
+        <button type="button" role="tab" id="mode-login" aria-selected="false">Log in</button>
+      </div>
+
+      <form id="signup-form" autocomplete="off">
+        <h2>Create your wallet</h2>
+        <label for="su-user">Username</label>
+        <input id="su-user" autocomplete="username" spellcheck="false" autocapitalize="none"
+               minlength="3" maxlength="20" pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{2,19}" required>
+        <label for="su-pass">Password <span class="muted small">(10+ characters)</span></label>
+        <input id="su-pass" type="password" autocomplete="new-password" minlength="10" required>
+        <label for="su-pass2">Confirm password</label>
+        <input id="su-pass2" type="password" autocomplete="new-password" minlength="10" required>
+        <p class="muted small">Your wallet is stored on Pat's computer, encrypted with your password.
+          Nobody can reset it, so you'll get a recovery key next. Keep it safe.</p>
+        <p id="signup-error" class="error" role="alert"></p>
+        <button type="submit" class="primary" id="signup-btn">Create wallet</button>
+      </form>
+
+      <form id="login-form" autocomplete="off" hidden>
+        <h2>Unlock your wallet</h2>
+        <label for="login-user">Username</label>
+        <input id="login-user" autocomplete="username" spellcheck="false" autocapitalize="none" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+        <p id="login-error" class="error" role="alert"></p>
+        <button type="submit" class="primary" id="login-btn">Unlock</button>
+      </form>
+    </div>
+  </section>
+
+  <footer class="l-foot">patcoin · a post-quantum experiment · <span class="net-badge-text"></span></footer>
+</div>
+
+<!-- Recovery key, shown once after sign-up -->
+<dialog id="recovery">
+  <form id="recovery-form">
+    <h2>Your recovery key</h2>
+    <p class="muted small">Write this down on paper. It is the only way to get your coins back if you forget
+      your password, and it will never be shown again. Anyone who has it can take your coins.</p>
+    <div id="recovery-key" class="address key"></div>
+    <label class="check"><input id="recovery-ok" type="checkbox" required> I've written it down somewhere safe</label>
+    <div class="row end">
+      <button type="submit" class="primary" id="recovery-btn" disabled>Open my wallet</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Unlocked -->
+<div id="app-view" hidden>
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true">◆</span> <span class="brand-name">patcoin</span>
+      <span class="badge net-badge"></span></div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#/" id="tab-wallet">Wallet</a>
+      <a href="#/explorer" id="tab-explorer">Explorer</a>
+    </nav>
+    <div class="topbar-right site-only"><a href="#start" class="btn" id="get-wallet-top">Get the wallet</a></div>
+    <div class="topbar-right wallet-only">
+      <span class="status" title="connected to your node"><span id="node-status" class="dot"></span><span id="height"></span></span>
+      <span id="whoami" class="user-chip"></span>
+      <button id="lock-btn" class="ghost small-btn">Lock</button>
+    </div>
+  </header>
+
+  <p id="banner" class="banner container-banner" role="alert" hidden></p>
+
+  <main id="wallet-page" class="container">
+
+    <section class="card balance">
+      <div class="label">Available to spend</div>
+      <div class="big"><span id="spendable" class="big-num">–</span><span class="unit-box">PAT</span></div>
+      <div class="sub">
+        <span>Total <strong id="total">–</strong></span>
+        <span>Maturing <strong id="maturing">–</strong>
+          <span class="help" title="New mining rewards can only be spent after enough blocks are built on top of them.">?</span></span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Receive</h2>
+        <p class="muted small">Share this address to get paid. Use a fresh one for each payment for privacy.</p>
+        <div id="recv-address" class="address" tabindex="0"></div>
+        <div class="row">
+          <button id="copy-btn" class="primary">Copy address</button>
+          <button id="new-addr-btn" class="ghost">New address</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Send</h2>
+        <form id="send-form" autocomplete="off">
+          <label for="send-to">Recipient address</label>
+          <input id="send-to" spellcheck="false" placeholder="pat1…" required>
+          <label for="send-amount">Amount</label>
+          <div class="amount-row">
+            <input id="send-amount" inputmode="decimal" placeholder="0.00" required>
+            <span class="unit">PAT</span>
+          </div>
+          <label class="check"><input id="send-all" type="checkbox"> Send entire available balance</label>
+          <details>
+            <summary>Fee</summary>
+            <label for="fee-rate">Fee rate (base units per byte)</label>
+            <input id="fee-rate" type="number" min="1" step="1" value="1">
+          </details>
+          <p id="send-error" class="error" role="alert"></p>
+          <button type="submit" class="primary" id="review-btn">Review</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Your coins</h2>
+      <div class="table-wrap">
+        <table class="stack-table">
+          <thead><tr><th class="num">Amount</th><th>Type</th><th class="num">Confirmations</th><th>Status</th></tr></thead>
+          <tbody id="coins"></tbody>
+        </table>
+      </div>
+      <p id="coins-empty" class="muted small" hidden>No coins yet.</p>
+    </section>
+
+    <section class="card">
+      <h2>Your addresses</h2>
+      <div class="table-wrap">
+        <table class="stack-table">
+          <thead><tr><th>Address</th><th class="num">Holding</th></tr></thead>
+          <tbody id="addresses"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <main id="explorer-page" class="container" hidden>
+    <form id="ex-search" class="search" autocomplete="off" role="search">
+      <input id="ex-query" spellcheck="false" aria-label="Search the chain"
+             placeholder="Block height, block hash, transaction id or address">
+      <button type="submit" class="primary">Search</button>
+    </form>
+    <p id="ex-error" class="error" role="alert"></p>
+    <div id="ex-content" class="stack"></div>
+  </main>
+</div>
+
+<!-- Confirm send -->
+<dialog id="confirm">
+  <form id="confirm-form" autocomplete="off">
+    <h2>Confirm payment</h2>
+    <dl class="summary">
+      <dt>To</dt><dd id="c-to" class="address small"></dd>
+      <dt>Amount</dt><dd id="c-amount"></dd>
+      <dt>Network fee</dt><dd id="c-fee"></dd>
+      <dt>Total leaving wallet</dt><dd id="c-total" class="strong"></dd>
+    </dl>
+    <p id="c-self" class="warn" hidden>This address belongs to your own wallet.</p>
+    <p class="muted small">Check the address carefully. Payments cannot be reversed.</p>
+    <label for="c-password">Enter your password to sign</label>
+    <input id="c-password" type="password" autocomplete="current-password" required>
+    <p id="confirm-error" class="error" role="alert"></p>
+    <div class="row end">
+      <button type="button" id="cancel-btn" class="ghost">Cancel</button>
+      <button type="submit" id="confirm-btn" class="primary">Sign &amp; send</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

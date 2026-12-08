@@ -1,0 +1,31 @@
+# patcoin public server. setup.sh replaces {{DOMAIN}}.
+# Caddy fetches and renews the HTTPS certificate automatically.
+
+{{DOMAIN}} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# Peer-to-peer API of the seed node: other nodes sync and relay blocks here.
+	handle_path /p2p/* {
+		request_body {
+			max_size 20MB
+		}
+		reverse_proxy 127.0.0.1:8433
+	}
+
+	# Landing page and read-only explorer.
+	handle {
+		request_body {
+			max_size 16KB
+		}
+		reverse_proxy 127.0.0.1:8080
+	}
+}
+
+www.{{DOMAIN}} {
+	redir https://{{DOMAIN}}{uri} permanent
+}
